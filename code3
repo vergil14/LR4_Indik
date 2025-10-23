@@ -1,0 +1,28 @@
+#include <LedControl.h>
+
+// DIN = 11, CLK = 13, CS = 10
+LedControl lc = LedControl(11, 13, 5, 1);
+
+void setup() {
+  lc.shutdown(0, false);
+  lc.setIntensity(0, 8);
+  lc.clearDisplay(0);
+}
+
+void loop() {
+  // Статический узор - крест
+  lc.clearDisplay(0);
+  for(int i = 0; i < 8; i++) {
+    lc.setLed(0, 3, i, true);  // вертикальная линия
+    lc.setLed(0, i, 3, true);  // горизонтальная линия
+  }
+  delay(1000);
+  
+  // Простая анимация - бегущая точка
+  lc.clearDisplay(0);
+  for(int i = 0; i < 8; i++) {
+    lc.setLed(0, i, i, true);
+    delay(200);
+    lc.setLed(0, i, i, false);
+  }
+}
