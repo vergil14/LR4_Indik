@@ -1,0 +1,60 @@
+#define LATCH_PIN 4
+#define CLK_PIN 7
+#define DATA_PIN 8
+
+const byte numTable[] = {
+  0xC0, //0
+  0xF9, //1
+  0xA4, //2
+  0xB0, //3
+  0x99, //4
+  0x92, //5
+  0x82, //6
+  0xF8, //7
+  0x80, //8
+  0x90  //9
+};
+
+// Объявляем массив digitSelect здесь, чтобы функции его видели
+byte digitSelect[] = {0xF1, 0xF2, 0xF4, 0xF8}; // порядок разрядов (1-4)
+
+void setup() {
+  pinMode(LATCH_PIN, OUTPUT);
+  pinMode(CLK_PIN, OUTPUT);
+  pinMode(DATA_PIN, OUTPUT);
+}
+
+void loop() {
+  static unsigned long lastTime = 0;
+  static int count = 0;
+  if (millis() - lastTime >= 1000) {
+    lastTime = millis();
+    count++;
+    if (count > 9999) count = 0;
+  }
+  displayNumber(count);
+}
+
+void displayNumber(int number) {
+  int thousands = number / 1000;
+  int hundreds = (number / 100) % 10;
+  int tens = (number / 10) % 10;
+  int units = number % 10;
+
+  // Вывод индивидуальных разрядов по порядку
+  sendToDisplay(digitSelect[0], numTable[thousands]);
+  delay(5);
+  sendToDisplay(digitSelect[1], numTable[hundreds]);
+  delay(5);
+  sendToDisplay(digitSelect[2], numTable[tens]);
+  delay(5);
+  sendToDisplay(digitSelect[3], numTable[units]);
+  delay(5);
+}
+
+void sendToDisplay(byte digit, byte segments) {
+  digitalWrite(LATCH_PIN, LOW);
+  shiftOut(DATA_PIN, CLK_PIN, MSBFIRST, segments);
+  shiftOut(DATA_PIN, CLK_PIN, MSBFIRST, digit);
+  digitalWrite(LATCH_PIN, HIGH);
+}
