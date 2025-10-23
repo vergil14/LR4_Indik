@@ -1,0 +1,46 @@
+#define LATCH_PIN 4
+#define CLK_PIN 7
+#define DATA_PIN 8
+
+// Коды для букв (Common Anode)
+const byte letter_E = 0x86;  // E: 0b10000110
+const byte letter_G = 0x82;  // G: 0b10000010 (похоже на 6)
+const byte letter_O = 0xC0;  // O: 0b11000000 (как цифра 0)
+const byte letter_H = 0x89;  // H: 0b10001001
+
+// Коды для слова ЕГОГ
+const byte word_EGOG[] = {letter_E, letter_G, letter_O, letter_G};
+
+// Выбор разрядов 
+byte digitSelect[] = {0x01, 0x02, 0x04, 0x08}; // Разряды 1,2,3,4
+
+void setup() {
+  pinMode(LATCH_PIN, OUTPUT);
+  pinMode(CLK_PIN, OUTPUT);
+  pinMode(DATA_PIN, OUTPUT);
+  Serial.begin(9600);
+  Serial.println("Displaying: EГОГ");
+}
+
+void loop() {
+  displayWord();
+}
+
+void displayWord() {
+  // Отображаем буквы Е-Г-О-Г по разрядам
+  sendToDisplay(digitSelect[0], word_EGOG[0]); // E - первый разряд
+  delay(5);
+  sendToDisplay(digitSelect[1], word_EGOG[1]); // Г - второй разряд
+  delay(5);
+  sendToDisplay(digitSelect[2], word_EGOG[2]); // О - третий разряд
+  delay(5);
+  sendToDisplay(digitSelect[3], word_EGOG[3]); // Г - четвертый разряд
+  delay(5);
+}
+
+void sendToDisplay(byte digit, byte segments) {
+  digitalWrite(LATCH_PIN, LOW);
+  shiftOut(DATA_PIN, CLK_PIN, MSBFIRST, segments);
+  shiftOut(DATA_PIN, CLK_PIN, MSBFIRST, digit);
+  digitalWrite(LATCH_PIN, HIGH);
+}
