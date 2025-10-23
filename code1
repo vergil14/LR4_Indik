@@ -1,0 +1,55 @@
+#include <MCUFRIEND_kbv.h>
+MCUFRIEND_kbv tft;
+
+int size = 10;
+int dir = 1; // 1 - увеличение, -1 - уменьшение
+float angle = 0; // угол вращения
+
+void setup() {
+  tft.begin(tft.readID());
+  tft.setRotation(1);
+  tft.fillScreen(TFT_BLACK);
+}
+
+void loop() {
+  tft.fillScreen(TFT_BLACK); // задаем изначально черный цвет для фона
+  
+  // Рисуем вращающийся и пульсирующий квадрат
+  drawRotatingPulsingSquare();
+  
+  delay(20); // задержка
+
+  size = size + dir;
+  if (size > 200) dir = -1;
+  if (size < 20) dir = 1;
+  
+  angle += 0.05; // увеличиваем угол для вращения
+}
+
+void drawRotatingPulsingSquare() {
+  int centerX = tft.width() / 2;
+  int centerY = tft.height() / 2;
+  int halfSize = size / 2;
+  
+  // Вершины квадрата (до вращения)
+  int vertices[4][2] = {
+    {-halfSize, -halfSize},
+    { halfSize, -halfSize},
+    { halfSize,  halfSize},
+    {-halfSize,  halfSize}
+  };
+  
+  // Поворачиваем вершины
+  int rotatedX[4], rotatedY[4];
+  
+  for (int i = 0; i < 4; i++) {
+    rotatedX[i] = centerX + (int)(vertices[i][0] * cos(angle) - vertices[i][1] * sin(angle));
+    rotatedY[i] = centerY + (int)(vertices[i][0] * sin(angle) + vertices[i][1] * cos(angle));
+  }
+  
+  // Рисуем вращающийся квадрат
+  for (int i = 0; i < 4; i++) {
+    int next = (i + 1) % 4; // следующая вершина
+    tft.drawLine(rotatedX[i], rotatedY[i], rotatedX[next], rotatedY[next], TFT_WHITE);
+  }
+}
